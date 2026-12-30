@@ -1,25 +1,18 @@
-const SUPABASE_URL = "https://oxsupftsigpaawlfqray.supabase.co";
-const SUPABASE_KEY = "sb_publishable_lAL8c-r9a1JLyWWgk3Q4Xw_38MfhRTM";
+// 排行榜后端：Cloudflare Worker + D1（取代已反复暂停的 Supabase）
+// 接口挂在同一站点 www.shangyiti.com/leaderboard，走橙云 CDN，永不暂停
 
-const headers = {
-  apikey: SUPABASE_KEY,
-  Authorization: `Bearer ${SUPABASE_KEY}`,
-  "Content-Type": "application/json",
-};
+const RANK_URL = "https://www.shangyiti.com/leaderboard";
 
 export async function fetchTopScores(limit = 200) {
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/leaderboard?select=name,score&order=score.desc&limit=${limit}`,
-    { headers, cache: "no-store" }
-  );
+  const res = await fetch(`${RANK_URL}?limit=${limit}`, { cache: "no-store" });
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
 
 export async function insertScore(name, score) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard`, {
+  const res = await fetch(RANK_URL, {
     method: "POST",
-    headers,
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, score }),
   });
   if (!res.ok) throw new Error(String(res.status));
